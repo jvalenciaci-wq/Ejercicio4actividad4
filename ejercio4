@@ -1,0 +1,198 @@
+import tkinter as tk
+from tkinter import messagebox
+
+
+class Programador:
+
+    def __init__(self, nombre, apellidos):
+        self.nombre = nombre
+        self.apellidos = apellidos
+
+
+class EquipoMaratonProgramacion:
+
+    def __init__(self, nombre_equipo, universidad, lenguaje):
+        self.nombre_equipo = nombre_equipo
+        self.universidad = universidad
+        self.lenguaje = lenguaje
+        self.programadores = []
+
+    def esta_lleno(self):
+        return len(self.programadores) == 3
+
+    def agregar_programador(self, programador):
+
+        if self.esta_lleno():
+            raise Exception("El equipo está completo.")
+
+        self.programadores.append(programador)
+
+    def validar_campo(self, campo):
+
+        if campo == "":
+            raise Exception("El campo no puede estar vacío.")
+
+        if len(campo) > 20:
+            raise Exception("Máximo 20 caracteres.")
+
+        for letra in campo:
+            if letra.isdigit():
+                raise Exception("No se permiten números.")
+
+
+equipo = None
+
+
+def crear_equipo():
+
+    global equipo
+
+    nombre_equipo = txt_equipo.get()
+    universidad = txt_universidad.get()
+    lenguaje = txt_lenguaje.get()
+
+    if nombre_equipo == "" or universidad == "" or lenguaje == "":
+        messagebox.showerror(
+            "Error",
+            "Complete los datos del equipo."
+        )
+        return
+
+    equipo = EquipoMaratonProgramacion(
+        nombre_equipo,
+        universidad,
+        lenguaje
+    )
+
+    messagebox.showinfo(
+        "Éxito",
+        "Equipo creado correctamente."
+    )
+
+
+def agregar_integrante():
+
+    global equipo
+
+    try:
+
+        if equipo is None:
+            raise Exception("Primero cree el equipo.")
+
+        nombre = txt_nombre.get()
+        apellidos = txt_apellidos.get()
+
+        equipo.validar_campo(nombre)
+        equipo.validar_campo(apellidos)
+
+        programador = Programador(
+            nombre,
+            apellidos
+        )
+
+        equipo.agregar_programador(programador)
+
+        lista.insert(
+            tk.END,
+            nombre + " " + apellidos
+        )
+
+        txt_nombre.delete(0, tk.END)
+        txt_apellidos.delete(0, tk.END)
+
+    except Exception as e:
+
+        messagebox.showerror(
+            "Error",
+            str(e)
+        )
+
+
+ventana = tk.Tk()
+ventana.title("Equipo Maratón de Programación")
+ventana.geometry("500x450")
+
+# DATOS DEL EQUIPO
+
+tk.Label(
+    ventana,
+    text="Nombre del equipo"
+).pack()
+
+txt_equipo = tk.Entry(
+    ventana,
+    width=30
+)
+txt_equipo.pack()
+
+tk.Label(
+    ventana,
+    text="Universidad"
+).pack()
+
+txt_universidad = tk.Entry(
+    ventana,
+    width=30
+)
+txt_universidad.pack()
+
+tk.Label(
+    ventana,
+    text="Lenguaje de programación"
+).pack()
+
+txt_lenguaje = tk.Entry(
+    ventana,
+    width=30
+)
+txt_lenguaje.pack()
+
+tk.Button(
+    ventana,
+    text="Crear Equipo",
+    command=crear_equipo
+).pack(pady=10)
+
+# INTEGRANTES
+
+tk.Label(
+    ventana,
+    text="Nombre del integrante"
+).pack()
+
+txt_nombre = tk.Entry(
+    ventana,
+    width=30
+)
+txt_nombre.pack()
+
+tk.Label(
+    ventana,
+    text="Apellidos del integrante"
+).pack()
+
+txt_apellidos = tk.Entry(
+    ventana,
+    width=30
+)
+txt_apellidos.pack()
+
+tk.Button(
+    ventana,
+    text="Agregar Integrante",
+    command=agregar_integrante
+).pack(pady=10)
+
+tk.Label(
+    ventana,
+    text="Integrantes"
+).pack()
+
+lista = tk.Listbox(
+    ventana,
+    width=40,
+    height=6
+)
+lista.pack()
+
+ventana.mainloop()
